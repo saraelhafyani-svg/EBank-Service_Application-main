@@ -1,8 +1,10 @@
+
 package com.example.customerservice.controllers;
 
 import com.example.customerservice.entities.Customer;
 import com.example.customerservice.service.CustomerService;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,25 +21,27 @@ public class CustomerRestController {
 
     // Get all customers
     @GetMapping
-    public List<Customer> getAllCustomers() {
-        return customerService.getAllCustomers();
+    public ResponseEntity<List<Customer>> getAllCustomers() {
+        return ResponseEntity.ok(customerService.getAllCustomers());
     }
 
     // Get customer by ID
     @GetMapping("/{id}")
-    public Customer findCustomerById(@PathVariable Long id) {
-        return customerService.findCustomerById(id);
+    public ResponseEntity<Customer> findCustomerById(@PathVariable Long id) {
+        return ResponseEntity.ok(customerService.findCustomerById(id));
     }
 
-    // Save a new customer
+    // Create a new customer
     @PostMapping
-    public Customer saveCustomer(@RequestBody Customer customer) {
-        return customerService.saveCustomer(customer);
+    public ResponseEntity<Customer> saveCustomer(@RequestBody Customer customer) {
+        Customer savedCustomer = customerService.saveCustomer(customer);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedCustomer);
     }
 
     // Delete customer
     @DeleteMapping("/{id}")
-    public void deleteCustomer(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
         customerService.deleteCustomer(id);
+        return ResponseEntity.noContent().build();
     }
 }
