@@ -36,7 +36,6 @@ class CreditControllerTest {
     void shouldCreateCreditRequest() throws Exception {
         when(repository.save(any(CreditRequest.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
-
         when(mapper.writeValueAsString(any()))
                 .thenReturn("{\"type\":\"CREATED\"}");
 
@@ -66,7 +65,6 @@ class CreditControllerTest {
                         new CreditController.NewCredit(null, 12)
                 )
         );
-
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         verifyNoInteractions(repository, kafka, mapper);
     }
@@ -80,7 +78,6 @@ class CreditControllerTest {
                         new CreditController.NewCredit(BigDecimal.ZERO, 12)
                 )
         );
-
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         verifyNoInteractions(repository, kafka, mapper);
     }
@@ -94,7 +91,6 @@ class CreditControllerTest {
                         new CreditController.NewCredit(new BigDecimal("-100"), 12)
                 )
         );
-
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         verifyNoInteractions(repository, kafka, mapper);
     }
@@ -108,7 +104,6 @@ class CreditControllerTest {
                         new CreditController.NewCredit(new BigDecimal("5000"), 0)
                 )
         );
-
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         verifyNoInteractions(repository, kafka, mapper);
     }
@@ -122,7 +117,6 @@ class CreditControllerTest {
                 ResponseStatusException.class,
                 () -> controller.one("UNKNOWN", null, null)
         );
-
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
     }
 }
