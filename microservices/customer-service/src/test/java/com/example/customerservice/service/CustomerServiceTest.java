@@ -1,0 +1,92 @@
+package com.example.customerservice.service;
+
+import com.example.customerservice.entities.Customer;
+import com.example.customerservice.repository.CustomerRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class CustomerServiceTest {
+
+    @Mock
+    private CustomerRepository customerRepository;
+
+    @InjectMocks
+    private CustomerService customerService;
+
+    @Test
+    void shouldReturnAllCustomers() {
+        List<Customer> customers = List.of(
+            new Customer(1L, "Sara", "sara@example.com"),
+            new Customer(2L, "Ali", "ali@example.com")
+        );
+
+        when(customerRepository.findAll()).thenReturn(customers);
+
+        List<Customer> result = customerService.getAllCustomers();
+
+        assertEquals(2, result.size());
+        assertEquals("Sara", result.get(0).getName());
+        verify(customerRepository).findAll();
+    }
+
+    @Test
+    void shouldFindCustomerById() {
+        Customer customer = new Customer(1L, "Sara", "sara@example.com");
+
+        when(customerRepository.findById(1L))
+            .thenReturn(Optional.of(customer));
+
+        Customer result = customerService.findCustomerById(1L);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("Sara", result.getName());
+        verify(customerRepository).findById(1L);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenCustomerDoesNotExist() {
+        when(customerRepository.findById(99L))
+            .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> customerService.findCustomerById(99L)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+    }
+
+    @Test
+    void shouldSaveCustomer() {
+        Customer customer = new Customer(null, "Sara", "sara@example.com");
+        Customer savedCustomer = new Customer(1L, "Sara", "sara@example.com");
+
+        when(customerRepository.save(customer)).thenReturn(savedCustomer);
+
+        Customer result = customerService.saveCustomer(customer);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("Sara", result.getName());
+        verify(customerRepository).save(customer);
+    }
+
+    @Test
+    void shouldDeleteCustomer() {
+        customerService.deleteCustomer(1L);
+        verify(customerRepository).deleteById(1L);
+    }
+}
