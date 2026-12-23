@@ -1,0 +1,101 @@
+{
+  "realm": "ebank",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "CLIENT"
+      },
+      {
+        "name": "ADVISOR"
+      },
+      {
+        "name": "BOT"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ebank-angular",
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ]
+    },
+    {
+      "clientId": "ebank-bot",
+      "publicClient": false,
+      "secret": "local-demo-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "email": "client1@example.com",
+      "emailVerified": true,
+      "firstName": "client1",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "email": "client2@example.com",
+      "emailVerified": true,
+      "firstName": "client2",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "advisor",
+      "enabled": true,
+      "email": "advisor@example.com",
+      "emailVerified": true,
+      "firstName": "advisor",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADVISOR"
+      ]
+    },
+    {
+      "username": "service-account-ebank-bot",
+      "enabled": true,
+      "serviceAccountClientId": "ebank-bot",
+      "realmRoles": [
+        "BOT"
+      ]
+    }
+  ]
+}
