@@ -1,2 +1,12 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 .pre { white-space: pre-wrap; }
+
+.loading-bar { height: 3px; }
+.loading-bar.active {
+  background: linear-gradient(90deg, transparent, var(--bs-primary), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: loading 1s linear infinite;
+}
+@keyframes loading { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .loading-bar.active { animation: none; background-size: 100% 100%; } }
