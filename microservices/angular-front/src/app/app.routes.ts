@@ -11,6 +11,6 @@ export const routes: Routes = [
   { path: 'accounts', component: Accounts, canActivate: [loggedIn] },
   { path: 'credits', component: ClientCredits, canActivate: [withRole('CLIENT')] },
   { path: 'advisor', component: AdvisorCredits, canActivate: [withRole('ADVISOR')] },
-  { path: 'chat', component: Chat, canActivate: [loggedIn] },
+  { path: 'chat', component: Chat, canActivate: [withRole('ADVISOR')] },
   { path: '**', redirectTo: 'accounts' }
 ];

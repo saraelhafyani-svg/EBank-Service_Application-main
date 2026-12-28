@@ -10,3 +10,4 @@
 }
 @keyframes loading { from { background-position: -100% 0; } to { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) { .loading-bar.active { animation: none; background-size: 100% 100%; } }
+.answer > :last-child { margin-bottom: 0; }
