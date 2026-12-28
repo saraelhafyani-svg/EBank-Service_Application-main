@@ -75,6 +75,15 @@ class BotTest {
     }
 
     @Test
+    void showsTypingWhileTheAiWorks() {
+        updates = "[" + message(1, "private", "List the customers") + "]";
+        when(conversation.mayUseAi(7)).thenReturn(true);
+        when(conversation.answer(anyLong(), anyString())).thenReturn("ok");
+        bot("TOKEN").poll();
+        assertEquals(1, count("sendChatAction"));
+    }
+
+    @Test
     void shortensLongAnswers() {
         updates = "[" + message(1, "private", "hello") + "]";
         when(conversation.answer(7, "hello")).thenReturn("x".repeat(5000));

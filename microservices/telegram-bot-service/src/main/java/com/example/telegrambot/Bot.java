@@ -55,6 +55,7 @@ public class Bot {
     private void handle(long chatId, JsonNode message) {
         String reply;
         try {
+            if (conversation.mayUseAi(chatId)) send("sendChatAction", Map.of("chat_id", chatId, "action", "typing"));
             reply = conversation.answer(chatId, message.path("text").asString(""));
         } catch (Exception e) {
             log.error("Could not answer a Telegram message", e);
