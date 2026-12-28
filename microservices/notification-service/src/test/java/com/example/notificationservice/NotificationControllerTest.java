@@ -45,6 +45,22 @@ class NotificationControllerTest {
         verify(repository, never()).save(any());
     }
 
+    @Test
+    void onlyTheOwnerMarksANotificationAsRead() {
+        when(repository.findById("e1")).thenReturn(java.util.Optional.of(
+                new Notification("e1", "client-1", "hello", java.time.Instant.now(), null)));
+        when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        assertNotNull(controller.markAsRead("e1", token("client-1")).getReadAt());
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> controller.markAsRead("e1", token("client-2")));
+        verify(repository, times(1)).save(any());
+    }
+
+    private static org.springframework.security.oauth2.jwt.Jwt token(String subject) {
+        return org.springframework.security.oauth2.jwt.Jwt.withTokenValue("t").header("alg", "none").subject(subject).build();
+    }
+
     private static String event(String id, String type) {
         return "{\"eventId\":\"%s\",\"type\":\"%s\",\"reference\":\"CR-1\",\"clientId\":\"client-1\"}".formatted(id, type);
     }

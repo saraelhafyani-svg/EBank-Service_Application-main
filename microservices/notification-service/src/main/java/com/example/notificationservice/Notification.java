@@ -11,4 +11,6 @@ public class Notification {
     private String clientId;
     private String message;
     private Instant createdAt;
+    /** Null until the client has read it. */
+    private Instant readAt;
 }
