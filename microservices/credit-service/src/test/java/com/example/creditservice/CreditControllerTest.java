@@ -262,6 +262,17 @@ class CreditControllerTest {
         );
     }
 
+    @Test
+    void shouldRejectReversedStatisticsPeriod() {
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> controller.stats(LocalDate.of(2026, 12, 31), LocalDate.of(2026, 1, 1))
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        verifyNoInteractions(repository);
+    }
+
     private CreditRequest createCredit(String reference, String status) {
         CreditRequest credit = new CreditRequest();
         credit.setReference(reference);

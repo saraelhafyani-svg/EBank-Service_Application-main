@@ -93,6 +93,8 @@ public class CreditController {
     @PreAuthorize("hasRole('ADVISOR')")
     public Stats stats(@RequestParam(defaultValue = "2000-01-01") LocalDate from,
                        @RequestParam(defaultValue = "2100-01-01") LocalDate to) {
+        if (from.isAfter(to))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "'from' must not be after 'to'");
         var zone = ZoneId.systemDefault();
         var list = repository.findByCreatedAtBetween(from.atStartOfDay(zone).toInstant(),
                 to.plusDays(1).atStartOfDay(zone).toInstant());
