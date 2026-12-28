@@ -32,3 +32,7 @@ build/
 ### VS Code ###
 .vscode/
 !microservices/HELP.md
+
+### Local data and secrets ###
+data/
+.env
