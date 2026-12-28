@@ -127,4 +127,17 @@ class CustomerServiceTest {
 
         assertNull(result.getId());
     }
+
+    @Test
+    void shouldUpdateCustomerAndKeepItsOwnEmail() {
+        Customer existing = new Customer(1L, "Sara", "sara@example.com");
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(customerRepository.findByEmailIgnoreCase("sara@example.com")).thenReturn(Optional.of(existing));
+        when(customerRepository.save(existing)).thenReturn(existing);
+
+        Customer result = customerService.updateCustomer(1L, new Customer(null, "Sara E.", "sara@example.com"));
+
+        assertEquals(1L, result.getId());
+        assertEquals("Sara E.", result.getName());
+    }
 }

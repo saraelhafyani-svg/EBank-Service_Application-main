@@ -32,6 +32,14 @@ public class CustomerService {
         return customerRepository.save(customer);
     }
 
+    public Customer updateCustomer(Long id, Customer changes) {
+        Customer customer = findCustomerById(id);
+        checkEmailIsFree(changes.getEmail(), id);
+        customer.setName(changes.getName());
+        customer.setEmail(changes.getEmail());
+        return customerRepository.save(customer);
+    }
+
     public void deleteCustomer(Long id) {
         if (!customerRepository.existsById(id)) throw notFound();
         customerRepository.deleteById(id);

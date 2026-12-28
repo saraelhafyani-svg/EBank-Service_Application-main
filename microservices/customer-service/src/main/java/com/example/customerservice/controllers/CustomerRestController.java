@@ -38,6 +38,12 @@ public class CustomerRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(savedCustomer);
     }
 
+    // Update an existing customer
+    @PutMapping("/{id}")
+    public ResponseEntity<Customer> updateCustomer(@PathVariable Long id, @Valid @RequestBody Customer customer) {
+        return ResponseEntity.ok(customerService.updateCustomer(id, customer));
+    }
+
     // Delete customer
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
