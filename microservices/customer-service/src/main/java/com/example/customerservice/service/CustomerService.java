@@ -2,7 +2,9 @@ package com.example.customerservice.service;
 
 import com.example.customerservice.entities.Customer;
 import com.example.customerservice.repository.CustomerRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -20,8 +22,7 @@ public class CustomerService {
     }
 
     public Customer findCustomerById(Long id) {
-        return customerRepository.findById(id).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                org.springframework.http.HttpStatus.NOT_FOUND, "Customer not found"));
+        return customerRepository.findById(id).orElseThrow(CustomerService::notFound);
     }
 
     public Customer saveCustomer(Customer customer) {
@@ -29,6 +30,11 @@ public class CustomerService {
     }
 
     public void deleteCustomer(Long id) {
+        if (!customerRepository.existsById(id)) throw notFound();
         customerRepository.deleteById(id);
+    }
+
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found");
     }
 }

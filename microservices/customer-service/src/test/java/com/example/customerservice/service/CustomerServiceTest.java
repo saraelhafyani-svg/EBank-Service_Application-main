@@ -86,7 +86,22 @@ class CustomerServiceTest {
 
     @Test
     void shouldDeleteCustomer() {
+        when(customerRepository.existsById(1L)).thenReturn(true);
+
         customerService.deleteCustomer(1L);
         verify(customerRepository).deleteById(1L);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenDeletingUnknownCustomer() {
+        when(customerRepository.existsById(99L)).thenReturn(false);
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> customerService.deleteCustomer(99L)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        verify(customerRepository, never()).deleteById(any());
     }
 }
