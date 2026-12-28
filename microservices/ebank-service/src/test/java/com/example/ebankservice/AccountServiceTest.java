@@ -20,6 +20,8 @@ class AccountServiceTest {
     private BankAccountRepository accounts;
     @Mock
     private CustomerClient customers;
+    @Mock
+    private AccountOperationRepository operations;
     @InjectMocks
     private AccountService service;
 
@@ -47,6 +49,50 @@ class AccountServiceTest {
         when(customers.findById(1L)).thenReturn(new CustomerClientFallback().findById(1L));
         assertStatus(HttpStatus.SERVICE_UNAVAILABLE, () -> service.open("CURRENT-ACCOUNT", BigDecimal.TEN, 1L));
         verifyNoInteractions(accounts);
+    }
+
+    @Test
+    void depositIncreasesTheBalance() {
+        BankAccount account = account("A", "100.00");
+        when(operations.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        AccountOperation operation = service.deposit("A", new BigDecimal("50.25"), "Cash");
+
+        assertEquals(new BigDecimal("150.25"), account.getBalance());
+        assertEquals(AccountOperation.Type.CREDIT, operation.getType());
+        assertEquals(new BigDecimal("150.25"), operation.getBalanceAfter());
+    }
+
+    @Test
+    void withdrawalCanEmptyTheAccountButNotOverdrawIt() {
+        BankAccount account = account("A", "100.00");
+        when(operations.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        service.withdraw("A", new BigDecimal("100.00"), null);
+        assertEquals(0, account.getBalance().signum());
+
+        assertStatus(HttpStatus.CONFLICT, () -> service.withdraw("A", new BigDecimal("0.01"), null));
+        verify(operations, times(1)).save(any());
+    }
+
+    @Test
+    void refusesZeroNegativeOrMissingAmounts() {
+        account("A", "100.00");
+        assertStatus(HttpStatus.BAD_REQUEST, () -> service.deposit("A", BigDecimal.ZERO, null));
+        assertStatus(HttpStatus.BAD_REQUEST, () -> service.withdraw("A", new BigDecimal("-5"), null));
+        assertStatus(HttpStatus.BAD_REQUEST, () -> service.deposit("A", null, null));
+        verifyNoInteractions(operations);
+    }
+
+    @Test
+    void refusesOperationsOnAnUnknownAccount() {
+        assertStatus(HttpStatus.NOT_FOUND, () -> service.deposit("NONE", BigDecimal.ONE, null));
+    }
+
+    private BankAccount account(String id, String balance) {
+        var account = new BankAccount(id, java.time.Instant.now(), new BigDecimal(balance), "CURRENT-ACCOUNT", 1L, null);
+        when(accounts.findForUpdate(id)).thenReturn(java.util.Optional.of(account));
+        return account;
     }
 
     private static void assertStatus(HttpStatus expected, org.junit.jupiter.api.function.Executable call) {

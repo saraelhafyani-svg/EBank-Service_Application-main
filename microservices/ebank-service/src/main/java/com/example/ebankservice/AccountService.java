@@ -13,8 +13,11 @@ import java.util.UUID;
 public class AccountService {
     private final BankAccountRepository accounts;
     private final CustomerClient customers;
+    private final AccountOperationRepository operations;
 
-    public AccountService(BankAccountRepository accounts, CustomerClient customers) {
+    public AccountService(BankAccountRepository accounts, CustomerClient customers,
+                          AccountOperationRepository operations) {
+        this.operations = operations;
         this.accounts = accounts;
         this.customers = customers;
     }
@@ -29,5 +32,33 @@ public class AccountService {
         BigDecimal balance = initialBalance == null ? BigDecimal.ZERO : initialBalance;
         return accounts.save(new BankAccount(UUID.randomUUID().toString(), Instant.now(),
                 balance, type, customerId, customer));
+    }
+
+    @Transactional
+    public AccountOperation deposit(String accountId, BigDecimal amount, String description) {
+        return apply(lock(accountId), AccountOperation.Type.CREDIT, amount, description);
+    }
+
+    @Transactional
+    public AccountOperation withdraw(String accountId, BigDecimal amount, String description) {
+        return apply(lock(accountId), AccountOperation.Type.DEBIT, amount, description);
+    }
+
+    private BankAccount lock(String id) {
+        return accounts.findForUpdate(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+    }
+
+    private AccountOperation apply(BankAccount account, AccountOperation.Type type,
+                                   BigDecimal amount, String description) {
+        if (amount == null || amount.signum() <= 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Amount must be positive");
+        BigDecimal balance = type == AccountOperation.Type.CREDIT
+                ? account.getBalance().add(amount) : account.getBalance().subtract(amount);
+        if (balance.signum() < 0)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Insufficient balance");
+        account.setBalance(balance);
+        return operations.save(new AccountOperation(null, account.getId(), type, amount, balance,
+                description, Instant.now()));
     }
 }
