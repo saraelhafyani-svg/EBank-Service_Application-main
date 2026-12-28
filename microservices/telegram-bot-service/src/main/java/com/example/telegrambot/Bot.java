@@ -1,17 +1,11 @@
 package com.example.telegrambot;
 
-import io.modelcontextprotocol.client.McpClient;
-import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
-import io.modelcontextprotocol.spec.McpSchema;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import java.math.BigDecimal;
-import java.net.http.HttpRequest;
 import java.util.*;
 
 @Component
@@ -20,18 +14,17 @@ public class Bot {
     private final Map<Long, Draft> drafts = new HashMap<>();
     private final RestClient http = RestClient.create();
     private final String token;
-    private final String secret;
+    private final CreditClient credits;
     private long offset;
 
     private final Agent agent;
     @Value("${AI_ALLOWED_CHAT_IDS:}")
     private List<String> aiAllowed;
 
-    public Bot(Agent agent, @Value("${TELEGRAM_BOT_TOKEN}") String token,
-               @Value("${BOT_CLIENT_SECRET:local-demo-secret}") String secret) {
+    public Bot(Agent agent, CreditClient credits, @Value("${TELEGRAM_BOT_TOKEN}") String token) {
         this.agent = agent;
         this.token = token;
-        this.secret = secret;
+        this.credits = credits;
     }
 
     @Scheduled(fixedDelay = 1000)
@@ -59,8 +52,8 @@ public class Bot {
     }
 
     private String answer(long chatId, String text) {
-        if (text.startsWith("/link ")) return call("linkTelegram", Map.of("chatId", chatId, "code", text.substring(6).trim()));
-        if (text.equals("/status")) return call("myCreditRequests", Map.of("chatId", chatId));
+        if (text.startsWith("/link ")) return credits.call("linkTelegram", Map.of("chatId", chatId, "code", text.substring(6).trim()));
+        if (text.equals("/status")) return credits.call("myCreditRequests", Map.of("chatId", chatId));
         if (text.equals("/credit")) { drafts.put(chatId, new Draft()); return "Amount?"; }
         if (text.equals("/cancel")) { drafts.remove(chatId); return "Cancelled. Nothing was saved."; }
         if (text.equals("/id")) return "Your chat ID: " + chatId;
@@ -82,25 +75,6 @@ public class Bot {
         }
         if (!text.equalsIgnoreCase("YES")) return "Reply YES to confirm or /cancel.";
         drafts.remove(chatId);
-        return call("submitCredit", Map.of("chatId", chatId, "amount", draft.amount, "months", draft.months));
-    }
-
-    private String call(String tool, Map<String, Object> args) {
-        var form = new LinkedMultiValueMap<String, String>();
-        form.add("grant_type", "client_credentials");
-        form.add("client_id", "ebank-bot");
-        form.add("client_secret", secret);
-        String access = http.post().uri("http://localhost:8180/realms/ebank/protocol/openid-connect/token")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form)
-                .retrieve().body(JsonNode.class).path("access_token").asString();
-        var transport = HttpClientStreamableHttpTransport.builder("http://localhost:8068").endpoint("/mcp")
-                .requestBuilder(HttpRequest.newBuilder().header("Authorization", "Bearer " + access))
-                .build();
-        try (var client = McpClient.sync(transport).build()) {
-            client.initialize();
-            var result = client.callTool(new McpSchema.CallToolRequest(tool, args));
-            if (Boolean.TRUE.equals(result.isError())) throw new IllegalStateException(result.toString());
-            return ((McpSchema.TextContent) result.content().get(0)).text();
-        }
+        return credits.call("submitCredit", Map.of("chatId", chatId, "amount", draft.amount, "months", draft.months));
     }
 }
