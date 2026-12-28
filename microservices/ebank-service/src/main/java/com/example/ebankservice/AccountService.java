@@ -7,6 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -42,6 +43,12 @@ public class AccountService {
     @Transactional
     public AccountOperation withdraw(String accountId, BigDecimal amount, String description) {
         return apply(lock(accountId), AccountOperation.Type.DEBIT, amount, description);
+    }
+
+    public List<AccountOperation> history(String accountId) {
+        if (!accounts.existsById(accountId))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found");
+        return operations.findByAccountIdOrderByIdDesc(accountId);
     }
 
     /** Both sides succeed or neither does. */
