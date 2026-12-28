@@ -31,6 +31,8 @@ public class TelegramTools {
     @PostMapping("/credits/telegram-code")
     @PreAuthorize("hasRole('CLIENT')")
     public Map<String, String> code(@AuthenticationPrincipal Jwt jwt) {
+        // One valid code per client, and no expired code kept in memory
+        codes.values().removeIf(c -> c.expires().isBefore(Instant.now()) || c.clientId().equals(jwt.getSubject()));
         String code = String.format("%08d", random.nextInt(100_000_000));
         codes.put(code, new Code(jwt.getSubject(), Instant.now().plusSeconds(300)));
         return Map.of("code", code);
