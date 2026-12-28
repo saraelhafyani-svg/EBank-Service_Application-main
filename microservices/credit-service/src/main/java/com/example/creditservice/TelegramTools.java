@@ -56,7 +56,7 @@ public class TelegramTools {
     public String myCreditRequests(long chatId) {
         var link = links.findById(chatId).orElse(null);
         if (link == null) return "Link your account first: /link CODE";
-        String list = credits.findByClientId(link.getClientId()).stream()
+        String list = credits.findByClientIdOrderByCreatedAtDesc(link.getClientId()).stream()
                 .map(c -> c.getReference() + ": " + c.getStatus()).collect(Collectors.joining("\n"));
         return list.isEmpty() ? "No requests yet." : list;
     }

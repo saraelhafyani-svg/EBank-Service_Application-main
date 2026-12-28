@@ -58,7 +58,7 @@ public class CreditController {
     @GetMapping("/mine")
     @PreAuthorize("hasRole('CLIENT')")
     public List<CreditRequest> mine(@AuthenticationPrincipal Jwt jwt) {
-        return repository.findByClientId(jwt.getSubject());
+        return repository.findByClientIdOrderByCreatedAtDesc(jwt.getSubject());
     }
 
     @GetMapping("/{reference}")
@@ -73,7 +73,7 @@ public class CreditController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADVISOR')")
-    public List<CreditRequest> all() { return repository.findAll(); }
+    public List<CreditRequest> all() { return repository.findAllByOrderByCreatedAtDesc(); }
 
     @PutMapping("/{reference}/decision")
     @PreAuthorize("hasRole('ADVISOR')")
