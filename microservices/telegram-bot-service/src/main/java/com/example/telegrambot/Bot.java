@@ -21,6 +21,7 @@ public class Bot {
     private final TelegramConversation conversation;
     private final String token;
     private final String api;
+    private final String files;
     private long offset;
     private Instant retryAt = Instant.MIN;
 
@@ -29,6 +30,7 @@ public class Bot {
         this.conversation = conversation;
         this.token = token;
         this.api = url + "/bot" + token;
+        this.files = url + "/file/bot" + token;
         if (token.isBlank()) log.info("TELEGRAM_BOT_TOKEN is not set: the Telegram bot is disabled");
     }
 
@@ -56,9 +58,14 @@ public class Bot {
         String reply;
         try {
             if (conversation.mayUseAi(chatId)) send("sendChatAction", Map.of("chat_id", chatId, "action", "typing"));
-            reply = conversation.answer(chatId, message.path("text").asString(""));
+            JsonNode photo = message.path("photo");
+            if (photo.isEmpty()) reply = conversation.answer(chatId, message.path("text").asString(""));
+            else if (!conversation.mayUseAi(chatId)) reply = "Not authorized. Send /id to get your chat ID.";
+            // The same photo comes in several sizes: the last one is the largest
+            else reply = conversation.answerPhoto(chatId, message.path("caption").asString(""),
+                    download(photo.get(photo.size() - 1).path("file_id").asString()));
         } catch (Exception e) {
-            log.error("Could not answer a Telegram message", e);
+            logFailure("message handling", e);
             reply = "Service unavailable. Check /status before trying again.";
         }
         // One failed answer must not stop the other messages
@@ -68,6 +75,12 @@ public class Bot {
         } catch (Exception e) {
             logFailure("sendMessage", e);
         }
+    }
+
+    private byte[] download(String fileId) {
+        String path = http.get().uri(api + "/getFile?file_id={id}", fileId)
+                .retrieve().body(JsonNode.class).path("result").path("file_path").asString();
+        return http.get().uri(files + "/" + path).retrieve().body(byte[].class);
     }
 
     private void send(String method, Map<String, Object> body) {

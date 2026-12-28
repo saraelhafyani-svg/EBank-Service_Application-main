@@ -36,6 +36,11 @@ public class TelegramConversation {
         }
     }
 
+    public String answerPhoto(long chatId, String caption, byte[] jpeg) {
+        return agent.askAboutPhoto("telegram-" + chatId,
+                caption.isBlank() ? "What do you see in this image?" : caption, jpeg);
+    }
+
     private String reply(long chatId, String text) {
         if (text.startsWith("/link "))
             return credits.call("linkTelegram", Map.of("chatId", chatId, "code", text.substring(6).trim()));

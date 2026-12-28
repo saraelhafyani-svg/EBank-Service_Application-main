@@ -32,10 +32,18 @@ class BotTest {
             String method = exchange.getRequestURI().getPath().substring("/botTOKEN/".length());
             calls.add(method + " " + exchange.getRequestURI().getQuery() + " "
                     + new String(exchange.getRequestBody().readAllBytes()));
-            byte[] body = (method.equals("getUpdates") ? "{\"ok\":true,\"result\":" + updates + "}" : "{\"ok\":true}").getBytes();
+            byte[] body = (method.equals("getUpdates") ? "{\"ok\":true,\"result\":" + updates + "}"
+                    : method.equals("getFile") ? "{\"ok\":true,\"result\":{\"file_path\":\"photos/big.jpg\"}}"
+                    : "{\"ok\":true}").getBytes();
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(method.equals("sendMessage") ? sendStatus : 200, body.length);
             exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        telegram.createContext("/file/botTOKEN/photos/big.jpg", exchange -> {
+            exchange.getResponseHeaders().add("Content-Type", "application/octet-stream");
+            exchange.sendResponseHeaders(200, 3);
+            exchange.getResponseBody().write(new byte[]{1, 2, 3});
             exchange.close();
         });
         telegram.start();
@@ -82,6 +90,28 @@ class BotTest {
         bot("TOKEN").poll();
         assertEquals(1, count("sendChatAction"));
     }
+
+    @Test
+    void sendsTheLargestPhotoToTheAi() {
+        updates = PHOTO;
+        when(conversation.mayUseAi(7)).thenReturn(true);
+        when(conversation.answerPhoto(7, "What is it?", new byte[]{1, 2, 3})).thenReturn("A cheque");
+        bot("TOKEN").poll();
+
+        assertTrue(calls.stream().anyMatch(c -> c.startsWith("getFile file_id=big")), calls.toString());
+        assertTrue(calls.get(calls.size() - 1).contains("A cheque"));
+    }
+
+    @Test
+    void refusesPhotosFromUnknownChats() {
+        updates = PHOTO;
+        bot("TOKEN").poll();
+        verify(conversation, never()).answerPhoto(anyLong(), any(), any());
+        assertEquals(0, count("getFile"));
+    }
+
+    private static final String PHOTO = "[{\"update_id\":1,\"message\":{\"chat\":{\"id\":7,\"type\":\"private\"},"
+            + "\"caption\":\"What is it?\",\"photo\":[{\"file_id\":\"small\"},{\"file_id\":\"big\"}]}}]";
 
     @Test
     void shortensLongAnswers() {
