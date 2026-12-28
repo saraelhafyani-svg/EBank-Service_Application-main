@@ -108,7 +108,7 @@ public class CreditController {
 
     private CreditRequest publish(CreditRequest c, String type) {
         var event = new Event(UUID.randomUUID().toString(), type, c.getReference(), c.getClientId());
-        kafka.send("credit-events", c.getReference(), mapper.writeValueAsString(event));
+        kafka.send(KafkaConfig.TOPIC, c.getReference(), mapper.writeValueAsString(event));
         return c;
     }
 }
