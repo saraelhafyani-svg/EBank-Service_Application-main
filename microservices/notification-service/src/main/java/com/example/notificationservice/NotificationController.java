@@ -6,6 +6,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.json.JsonMapper;
+import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -25,12 +26,12 @@ public class NotificationController {
         var e = mapper.readValue(json, Event.class);
         if (e.type().equals("CREATED") || repository.existsById(e.eventId())) return;
         repository.save(new Notification(e.eventId(), e.clientId(),
-                "Credit request " + e.reference() + ": " + e.type()));
+                "Credit request " + e.reference() + ": " + e.type(), Instant.now()));
     }
 
     @GetMapping("/notifications")
     @PreAuthorize("hasRole('CLIENT')")
     public List<Notification> mine(@AuthenticationPrincipal Jwt jwt) {
-        return repository.findByClientId(jwt.getSubject());
+        return repository.findByClientIdOrderByCreatedAtDesc(jwt.getSubject());
     }
 }
