@@ -104,4 +104,27 @@ class CustomerServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         verify(customerRepository, never()).deleteById(any());
     }
+
+    @Test
+    void shouldRejectDuplicateEmail() {
+        when(customerRepository.findByEmailIgnoreCase("sara@example.com"))
+            .thenReturn(Optional.of(new Customer(1L, "Sara", "sara@example.com")));
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> customerService.saveCustomer(new Customer(null, "Other", "sara@example.com"))
+        );
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        verify(customerRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldIgnoreIdSentByTheCaller() {
+        when(customerRepository.save(any(Customer.class))).thenAnswer(i -> i.getArgument(0));
+
+        Customer result = customerService.saveCustomer(new Customer(1L, "Sara", "sara@example.com"));
+
+        assertNull(result.getId());
+    }
 }

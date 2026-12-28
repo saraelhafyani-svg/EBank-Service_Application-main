@@ -26,12 +26,23 @@ public class CustomerService {
     }
 
     public Customer saveCustomer(Customer customer) {
+        // The id is generated here: a caller must not overwrite an existing customer
+        customer.setId(null);
+        checkEmailIsFree(customer.getEmail(), null);
         return customerRepository.save(customer);
     }
 
     public void deleteCustomer(Long id) {
         if (!customerRepository.existsById(id)) throw notFound();
         customerRepository.deleteById(id);
+    }
+
+    private void checkEmailIsFree(String email, Long ownerId) {
+        customerRepository.findByEmailIgnoreCase(email)
+                .filter(other -> !other.getId().equals(ownerId))
+                .ifPresent(other -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already used");
+                });
     }
 
     private static ResponseStatusException notFound() {
