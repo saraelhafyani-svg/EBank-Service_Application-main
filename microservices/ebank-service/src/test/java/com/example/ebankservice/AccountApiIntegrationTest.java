@@ -56,9 +56,11 @@ class AccountApiIntegrationTest {
             int status = !token ? 401 : id.equals("99") ? 404 : 200;
             byte[] body = "{\"id\":%s,\"name\":\"Stub\",\"email\":\"stub@example.com\"}"
                     .formatted(id.equals("me") ? "50" : id).getBytes();
+            // Errors have a JSON body, exactly like the real customer-service
+            if (status != 200) body = "{\"title\":\"Error\",\"status\":%d}".formatted(status).getBytes();
             exchange.getResponseHeaders().add("Content-Type", "application/json");
-            exchange.sendResponseHeaders(status, status == 200 ? body.length : -1);
-            if (status == 200) exchange.getResponseBody().write(body);
+            exchange.sendResponseHeaders(status, body.length);
+            exchange.getResponseBody().write(body);
             exchange.close();
         });
         customers.start();

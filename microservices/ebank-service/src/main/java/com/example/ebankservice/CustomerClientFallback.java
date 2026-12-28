@@ -6,7 +6,9 @@ import org.springframework.stereotype.Component;
 public class CustomerClientFallback implements CustomerClient {
     private static final String UNAVAILABLE = "Not available";
 
-    static boolean isUnavailable(Customer customer) { return UNAVAILABLE.equals(customer.name()); }
+    static boolean isUnavailable(Customer customer) { 
+        return customer != null && UNAVAILABLE.equals(customer.name());
+    }
 
     @Override
     public Customer findById(Long id) {

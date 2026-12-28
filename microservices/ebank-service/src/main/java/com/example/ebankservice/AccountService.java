@@ -26,14 +26,17 @@ public class AccountService {
     @Transactional
     public BankAccount open(String type, BigDecimal initialBalance, Long customerId) {
         Customer customer = customers.findById(customerId);
-        if (customer == null)
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found");
         if (CustomerClientFallback.isUnavailable(customer))
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "customer-service is unavailable");
+        if (isMissing(customer))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found");
         BigDecimal balance = initialBalance == null ? BigDecimal.ZERO : initialBalance;
         return accounts.save(new BankAccount(UUID.randomUUID().toString(), Instant.now(),
                 balance, type, customerId, customer));
     }
+
+    /** A 404 gives null without a body, or an empty record when the body is a problem detail. */
+    private static boolean isMissing(Customer customer) { return customer == null || customer.id() == null; }
 
     @Transactional
     public AccountOperation deposit(String accountId, BigDecimal amount, String description) {
@@ -50,9 +53,9 @@ public class AccountService {
     /** Accounts of the logged-in client. */
     public List<BankAccount> mine() {
         Customer me = customers.me();
-        if (me == null) return List.of();
         if (CustomerClientFallback.isUnavailable(me))
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "customer-service is unavailable");
+        if (isMissing(me)) return List.of();
         var list = accounts.findByCustomerId(me.id());
         list.forEach(a -> a.setCustomer(me));
         return list;
