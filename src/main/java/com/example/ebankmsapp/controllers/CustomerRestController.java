@@ -18,15 +18,18 @@ public class CustomerRestController {
         this.customerService = customerService;
     }
 
+    @GetMapping
     public List<Customer> getAllCustomers() {
         return customerService.getAllCustomers();
     }
 
-    public Customer findCustomerById(Long id) {
+    @GetMapping("/{id}")
+    public Customer findCustomerById(@PathVariable Long id) {
         return customerService.findCustomerById(id);
     }
 
-    public Customer saveCustomer(Customer customer) {
+    @PostMapping
+    public Customer saveCustomer(@RequestBody Customer customer) {
         return customerService.saveCustomer(customer);
     }
 
