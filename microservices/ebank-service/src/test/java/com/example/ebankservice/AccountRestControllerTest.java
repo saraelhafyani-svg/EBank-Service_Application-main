@@ -8,6 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +31,7 @@ class AccountRestControllerTest {
     @Test
     void shouldReturnAllAccountsWithCustomers() {
         BankAccount account = new BankAccount(
-                "ACC001", Instant.now(), 1500.0, "CURRENT", 1L, null
+                "ACC001", Instant.now(), new BigDecimal("1500.0"), "CURRENT", 1L, null
         );
 
         Customer customer = new Customer(1L, "Sara", "sara@example.com");
@@ -51,7 +52,7 @@ class AccountRestControllerTest {
     @Test
     void shouldReturnAccountByIdWithCustomer() {
         BankAccount account = new BankAccount(
-                "ACC002", Instant.now(), 2500.0, "SAVING", 2L, null
+                "ACC002", Instant.now(), new BigDecimal("2500.0"), "SAVING", 2L, null
         );
 
         Customer customer = new Customer(2L, "Ali", "ali@example.com");
@@ -86,7 +87,7 @@ class AccountRestControllerTest {
     @Test
     void shouldReturnAccountWhenCustomerIsUnavailable() {
         BankAccount account = new BankAccount(
-                "ACC003", Instant.now(), 3000.0, "CURRENT", 3L, null
+                "ACC003", Instant.now(), new BigDecimal("3000.0"), "CURRENT", 3L, null
         );
 
         Customer fallbackCustomer =
