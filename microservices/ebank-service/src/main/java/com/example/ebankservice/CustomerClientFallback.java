@@ -4,8 +4,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CustomerClientFallback implements CustomerClient {
+    private static final String UNAVAILABLE = "Not available";
+
+    static boolean isUnavailable(Customer customer) { return UNAVAILABLE.equals(customer.name()); }
+
     @Override
     public Customer findById(Long id) {
-        return new Customer(id, "Not available", "Not available");
+        return new Customer(id, UNAVAILABLE, UNAVAILABLE);
     }
 }
