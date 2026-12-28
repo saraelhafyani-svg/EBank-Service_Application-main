@@ -1,6 +1,9 @@
 package com.example.creditservice;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,6 +22,8 @@ public class CreditController {
     record Decision(boolean accepted, String reason) {}
     record Event(String eventId, String type, String reference, String clientId) {}
     record Stats(long pending, long accepted, long rejected, double averageDecisionSeconds) {}
+
+    private static final Logger log = LoggerFactory.getLogger(CreditController.class);
 
     private final CreditRepository repository;
     private final KafkaTemplate<String, String> kafka;
@@ -108,7 +113,12 @@ public class CreditController {
 
     private CreditRequest publish(CreditRequest c, String type) {
         var event = new Event(UUID.randomUUID().toString(), type, c.getReference(), c.getClientId());
-        kafka.send(KafkaConfig.TOPIC, c.getReference(), mapper.writeValueAsString(event));
+        try {
+            kafka.send(KafkaConfig.TOPIC, c.getReference(), mapper.writeValueAsString(event));
+        } catch (KafkaException e) {
+            // The credit is already saved: an unavailable broker only costs the notification
+            log.error("Event {} for credit {} was not published", type, c.getReference(), e);
+        }
         return c;
     }
 }

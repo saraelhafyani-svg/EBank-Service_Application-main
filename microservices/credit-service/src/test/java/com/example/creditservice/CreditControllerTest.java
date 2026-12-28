@@ -60,6 +60,22 @@ class CreditControllerTest {
     }
 
     @Test
+    void shouldKeepTheCreditWhenKafkaIsDown() throws Exception {
+        when(repository.save(any(CreditRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(mapper.writeValueAsString(any())).thenReturn("{}");
+        when(kafka.send(anyString(), anyString(), anyString()))
+                .thenThrow(new org.springframework.kafka.KafkaException("broker down"));
+
+        CreditRequest result = controller.submit(
+                "client-1",
+                new CreditController.NewCredit(new BigDecimal("10000"), 24)
+        );
+
+        assertEquals("PENDING", result.getStatus());
+    }
+
+    @Test
     void shouldRejectNullAmount() {
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
