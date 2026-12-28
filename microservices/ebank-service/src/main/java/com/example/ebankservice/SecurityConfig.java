@@ -14,7 +14,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-/** Keycloak realm roles: ADVISOR manages accounts, BOT uses the MCP tools. */
+/** Keycloak realm roles: ADVISOR manages accounts, CLIENT reads its own accounts, BOT uses the MCP tools. */
 @Configuration
 public class SecurityConfig {
     @Bean
@@ -31,6 +31,7 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
                                 "/actuator/health/**").permitAll()
                         .requestMatchers("/mcp/**").hasRole("BOT")
+                        .requestMatchers(HttpMethod.GET, "/accounts/mine/**").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.GET, "/accounts/**").hasAnyRole("ADVISOR", "BOT")
                         .anyRequest().hasRole("ADVISOR"))
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))

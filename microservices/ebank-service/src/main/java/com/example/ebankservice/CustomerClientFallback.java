@@ -12,4 +12,7 @@ public class CustomerClientFallback implements CustomerClient {
     public Customer findById(Long id) {
         return new Customer(id, UNAVAILABLE, UNAVAILABLE);
     }
+
+    @Override
+    public Customer me() { return new Customer(null, UNAVAILABLE, UNAVAILABLE); }
 }

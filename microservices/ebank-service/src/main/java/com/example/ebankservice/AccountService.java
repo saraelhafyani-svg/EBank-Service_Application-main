@@ -45,6 +45,24 @@ public class AccountService {
         return apply(lock(accountId), AccountOperation.Type.DEBIT, amount, description);
     }
 
+    /** Accounts of the logged-in client. */
+    public List<BankAccount> mine() {
+        Customer me = customers.me();
+        if (me == null) return List.of();
+        if (CustomerClientFallback.isUnavailable(me))
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "customer-service is unavailable");
+        var list = accounts.findByCustomerId(me.id());
+        list.forEach(a -> a.setCustomer(me));
+        return list;
+    }
+
+    /** History of an account, only if it belongs to the logged-in client. */
+    public List<AccountOperation> myHistory(String accountId) {
+        if (mine().stream().noneMatch(a -> a.getId().equals(accountId)))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found");
+        return operations.findByAccountIdOrderByIdDesc(accountId);
+    }
+
     public List<AccountOperation> history(String accountId) {
         if (!accounts.existsById(accountId))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found");

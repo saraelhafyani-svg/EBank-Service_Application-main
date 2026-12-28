@@ -44,6 +44,9 @@ public class AccountRestController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
     }
 
+    @GetMapping("/mine")
+    public List<BankAccount> mine() { return service.mine(); }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BankAccount open(@Valid @RequestBody NewAccount body) {

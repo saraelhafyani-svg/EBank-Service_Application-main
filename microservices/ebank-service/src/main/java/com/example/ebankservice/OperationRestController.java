@@ -27,6 +27,9 @@ public class OperationRestController {
     @GetMapping("/{id}/operations")
     public List<AccountOperation> history(@PathVariable String id) { return service.history(id); }
 
+    @GetMapping("/mine/{id}/operations")
+    public List<AccountOperation> myHistory(@PathVariable String id) { return service.myHistory(id); }
+
     @PostMapping("/{id}/deposit")
     @ResponseStatus(HttpStatus.CREATED)
     public AccountOperation deposit(@PathVariable String id, @Valid @RequestBody Movement body) {

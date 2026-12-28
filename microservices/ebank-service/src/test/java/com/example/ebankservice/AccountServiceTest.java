@@ -114,6 +114,24 @@ class AccountServiceTest {
         assertEquals(new BigDecimal("0.00"), to.getBalance());
     }
 
+    @Test
+    void clientSeesOnlyItsOwnAccounts() {
+        var own = new BankAccount("A", java.time.Instant.now(), BigDecimal.TEN, "CURRENT-ACCOUNT", 2L, null);
+        when(customers.me()).thenReturn(new Customer(2L, "Imane", "imane@example.com"));
+        when(accounts.findByCustomerId(2L)).thenReturn(java.util.List.of(own));
+
+        assertEquals("Imane", service.mine().get(0).getCustomer().name());
+        assertStatus(HttpStatus.NOT_FOUND, () -> service.myHistory("SOMEONE-ELSE"));
+        verifyNoInteractions(operations);
+    }
+
+    @Test
+    void clientWithoutCustomerRecordHasNoAccounts() {
+        assertTrue(service.mine().isEmpty());
+        when(customers.me()).thenReturn(new CustomerClientFallback().me());
+        assertStatus(HttpStatus.SERVICE_UNAVAILABLE, () -> service.mine());
+    }
+
     private BankAccount account(String id, String balance) {
         var account = new BankAccount(id, java.time.Instant.now(), new BigDecimal(balance), "CURRENT-ACCOUNT", 1L, null);
         when(accounts.findForUpdate(id)).thenReturn(java.util.Optional.of(account));

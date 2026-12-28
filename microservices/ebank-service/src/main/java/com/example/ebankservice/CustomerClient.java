@@ -9,4 +9,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 public interface CustomerClient {
     @GetMapping("/customers/{id}")
     Customer findById(@PathVariable("id") Long id);
+
+    /** Customer record of the user whose token is relayed. */
+    @GetMapping("/customers/me")
+    Customer me();
 }
