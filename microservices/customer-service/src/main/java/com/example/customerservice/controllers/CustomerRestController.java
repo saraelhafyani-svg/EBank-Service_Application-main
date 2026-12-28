@@ -5,6 +5,8 @@ import com.example.customerservice.service.CustomerService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +25,12 @@ public class CustomerRestController {
     @GetMapping
     public ResponseEntity<List<Customer>> getAllCustomers() {
         return ResponseEntity.ok(customerService.getAllCustomers());
+    }
+
+    // Customer record of the logged-in client, matched by the email of the Keycloak token
+    @GetMapping("/me")
+    public ResponseEntity<Customer> findCurrentCustomer(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(customerService.findCustomerByEmail(jwt.getClaimAsString("email")));
     }
 
     // Get customer by ID

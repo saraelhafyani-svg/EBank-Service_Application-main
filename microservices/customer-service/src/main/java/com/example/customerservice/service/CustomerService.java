@@ -25,6 +25,11 @@ public class CustomerService {
         return customerRepository.findById(id).orElseThrow(CustomerService::notFound);
     }
 
+    public Customer findCustomerByEmail(String email) {
+        return customerRepository.findByEmailIgnoreCase(email == null ? "" : email)
+                .orElseThrow(CustomerService::notFound);
+    }
+
     public Customer saveCustomer(Customer customer) {
         // The id is generated here: a caller must not overwrite an existing customer
         customer.setId(null);

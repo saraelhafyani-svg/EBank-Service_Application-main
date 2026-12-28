@@ -98,4 +98,13 @@ class CustomerApiIntegrationTest {
     void healthIsPublic() {
         assertEquals(200, call("GET", "/actuator/health", null, null).getStatusCode().value());
     }
+
+    @Test
+    void clientOnlySeesItsOwnRecord() {
+        var me = call("GET", "/customers/me", "CLIENT~imane", null);
+        assertEquals(200, me.getStatusCode().value());
+        assertTrue(me.getBody().contains("imane@example.com"));
+        assertEquals(403, call("GET", "/customers/1", "CLIENT~imane", null).getStatusCode().value());
+        assertEquals(404, call("GET", "/customers/me", "CLIENT~stranger", null).getStatusCode().value());
+    }
 }
