@@ -7,6 +7,7 @@
         <li class="nav-item"><a class="nav-link" routerLink="/credits" routerLinkActive="active">My credits</a></li>
       }
       @if (auth.hasRole('ADVISOR')) {
+        <li class="nav-item"><a class="nav-link" routerLink="/customers" routerLinkActive="active">Customers</a></li>
         <li class="nav-item"><a class="nav-link" routerLink="/advisor" routerLinkActive="active">Credit requests</a></li>
         <li class="nav-item"><a class="nav-link" routerLink="/chat" routerLinkActive="active">Assistant</a></li>
       }
