@@ -1,45 +1,51 @@
 # EBank Service API
 
-## Overview
-The EBank Service manages bank accounts and retrieves customer information through OpenFeign.
+The EBank Service manages bank accounts and their operations. It reads customers from the
+Customer Service through OpenFeign, with the caller's token.
 
-## Base URL
-http://localhost:8057
+- Direct: http://localhost:8057
+- Through the gateway: http://localhost:9999/accounts or http://localhost:9999/EBANK-SERVICE/accounts
+- Swagger UI: http://localhost:8057/swagger-ui.html
 
-## REST Endpoints
+Every request needs a Keycloak token: `Authorization: Bearer <access_token>`.
 
-### Get all accounts
-- Method: GET
-- Endpoint: /accounts
-- Success: 200 OK
+## Endpoints
 
-### Get account by ID
-- Method: GET
-- Endpoint: /accounts/{id}
-- Success: 200 OK
-- Error: 404 NOT FOUND when the account does not exist.
+| Method | Path | Role | Success | Errors |
+|---|---|---|---|---|
+| GET | `/accounts` | ADVISOR, BOT | 200 | |
+| GET | `/accounts/{id}` | ADVISOR, BOT | 200 | 404 |
+| GET | `/accounts/{id}/operations` | ADVISOR, BOT | 200 | 404 |
+| POST | `/accounts` | ADVISOR | 201 | 400, 404 unknown customer, 503 |
+| POST | `/accounts/{id}/deposit` | ADVISOR | 201 | 400, 404 |
+| POST | `/accounts/{id}/withdraw` | ADVISOR | 201 | 400, 404, 409 insufficient balance |
+| POST | `/accounts/transfer` | ADVISOR | 204 | 400, 404, 409 insufficient balance |
+| GET | `/accounts/mine` | CLIENT | 200 | 503 |
+| GET | `/accounts/mine/{id}/operations` | CLIENT | 200 | 404, 503 |
 
-## Account information
-- id
-- createdAt
-- balance
-- type
-- customerId
-- customer
+A missing or invalid token gives 401, a missing role gives 403.
 
-## Customer Service communication
-The EBank Service uses OpenFeign to communicate with Customer Service.
-The fallback implementation returns placeholder customer information when the Customer Service is unavailable.
+## Bodies
 
-## Technology Stack
-- Java 21
-- Spring Boot
-- Spring Data JPA
-- Spring Cloud OpenFeign
-- Spring Cloud Circuit Breaker
-- H2 Database
-- Maven
+    POST /accounts                 {"type":"SAVING-ACCOUNT","initialBalance":100.00,"customerId":1}
+    POST /accounts/{id}/deposit    {"amount":50.00,"description":"Cash"}
+    POST /accounts/transfer        {"from":"<id>","to":"<id>","amount":25.00,"description":"Rent"}
 
-## Testing
-Run from the microservices directory:
-bash ../mvnw -pl ebank-service -am clean test
+`type` is `SAVING-ACCOUNT` or `CURRENT-ACCOUNT`. Amounts are positive with at most two decimals.
+
+## Behaviour
+
+- Balances are `BigDecimal`. Rows are locked during an operation, so concurrent
+  withdrawals cannot overdraw an account, and a transfer is all or nothing.
+- If the Customer Service is unreachable, accounts are still listed with the customer
+  "Not available" (circuit breaker), but opening an account is refused with 503.
+
+## MCP tools (role BOT, `POST /mcp`)
+
+`listAccounts`, `getAccount`, `listAccountsByCustomer`, `listOperations`. They are read-only.
+
+## Tests
+
+From the `microservices` directory:
+
+    ./mvnw -pl ebank-service test
