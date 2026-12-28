@@ -1,8 +1,8 @@
-
 package com.example.customerservice.controllers;
 
 import com.example.customerservice.entities.Customer;
 import com.example.customerservice.service.CustomerService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,7 +33,7 @@ public class CustomerRestController {
 
     // Create a new customer
     @PostMapping
-    public ResponseEntity<Customer> saveCustomer(@RequestBody Customer customer) {
+    public ResponseEntity<Customer> saveCustomer(@Valid @RequestBody Customer customer) {
         Customer savedCustomer = customerService.saveCustomer(customer);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedCustomer);
     }
