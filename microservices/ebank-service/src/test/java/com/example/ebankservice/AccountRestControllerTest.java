@@ -101,4 +101,17 @@ class AccountRestControllerTest {
         assertNotNull(result);
         assertEquals("Not available", result.getCustomer().name());
     }
+
+    @Test
+    void shouldLoadEachCustomerOnlyOnce() {
+        when(repository.findAll()).thenReturn(List.of(
+                new BankAccount("A1", Instant.now(), BigDecimal.ONE, "CURRENT", 1L, null),
+                new BankAccount("A2", Instant.now(), BigDecimal.TEN, "SAVING", 1L, null)));
+        when(customerClient.findById(1L)).thenReturn(new Customer(1L, "Sara", "sara@example.com"));
+
+        List<BankAccount> result = controller.all();
+
+        assertEquals("Sara", result.get(1).getCustomer().name());
+        verify(customerClient, times(1)).findById(1L);
+    }
 }

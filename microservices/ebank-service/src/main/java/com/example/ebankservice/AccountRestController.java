@@ -3,6 +3,7 @@ package com.example.ebankservice;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.HashMap;
 import java.util.List;
 
 @RestController
@@ -18,7 +19,12 @@ public class AccountRestController {
 
     @GetMapping
     public List<BankAccount> all() {
-        return repository.findAll().stream().map(this::withCustomer).toList();
+        // One call per customer, not one per account
+        var customers = new HashMap<Long, Customer>();
+        var accounts = repository.findAll();
+        accounts.forEach(a -> a.setCustomer(
+                customers.computeIfAbsent(a.getCustomerId(), customerClient::findById)));
+        return accounts;
     }
 
     @GetMapping("/{id}")
