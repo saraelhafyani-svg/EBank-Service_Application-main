@@ -89,6 +89,31 @@ class AccountServiceTest {
         assertStatus(HttpStatus.NOT_FOUND, () -> service.deposit("NONE", BigDecimal.ONE, null));
     }
 
+    @Test
+    void transferMovesMoneyBetweenAccounts() {
+        BankAccount from = account("B", "100.00");
+        BankAccount to = account("A", "10.00");
+
+        service.transfer("B", "A", new BigDecimal("40.00"), "Rent");
+
+        assertEquals(new BigDecimal("60.00"), from.getBalance());
+        assertEquals(new BigDecimal("50.00"), to.getBalance());
+        verify(operations, times(2)).save(any());
+        var order = inOrder(accounts);
+        order.verify(accounts).findForUpdate("A");
+        order.verify(accounts).findForUpdate("B");
+    }
+
+    @Test
+    void transferRefusesTheSameAccountOrAnInsufficientBalance() {
+        assertStatus(HttpStatus.BAD_REQUEST, () -> service.transfer("A", "A", BigDecimal.ONE, null));
+
+        account("A", "5.00");
+        BankAccount to = account("B", "0.00");
+        assertStatus(HttpStatus.CONFLICT, () -> service.transfer("A", "B", BigDecimal.TEN, null));
+        assertEquals(new BigDecimal("0.00"), to.getBalance());
+    }
+
     private BankAccount account(String id, String balance) {
         var account = new BankAccount(id, java.time.Instant.now(), new BigDecimal(balance), "CURRENT-ACCOUNT", 1L, null);
         when(accounts.findForUpdate(id)).thenReturn(java.util.Optional.of(account));

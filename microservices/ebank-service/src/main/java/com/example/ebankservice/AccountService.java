@@ -44,6 +44,22 @@ public class AccountService {
         return apply(lock(accountId), AccountOperation.Type.DEBIT, amount, description);
     }
 
+    /** Both sides succeed or neither does. */
+    @Transactional
+    public void transfer(String fromId, String toId, BigDecimal amount, String description) {
+        if (fromId.equals(toId))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Accounts must be different");
+        // Always lock in the same order: two opposite transfers cannot deadlock
+        boolean fromFirst = fromId.compareTo(toId) < 0;
+        BankAccount first = lock(fromFirst ? fromId : toId);
+        BankAccount second = lock(fromFirst ? toId : fromId);
+        BankAccount from = fromFirst ? first : second;
+        BankAccount to = fromFirst ? second : first;
+        String label = description == null || description.isBlank() ? "" : ": " + description;
+        apply(from, AccountOperation.Type.DEBIT, amount, "Transfer to " + toId + label);
+        apply(to, AccountOperation.Type.CREDIT, amount, "Transfer from " + fromId + label);
+    }
+
     private BankAccount lock(String id) {
         return accounts.findForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
