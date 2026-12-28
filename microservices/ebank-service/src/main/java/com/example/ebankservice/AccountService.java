@@ -45,6 +45,8 @@ public class AccountService {
         return apply(lock(accountId), AccountOperation.Type.DEBIT, amount, description);
     }
 
+    public List<BankAccount> byCustomer(Long customerId) { return accounts.findByCustomerId(customerId); }
+
     /** Accounts of the logged-in client. */
     public List<BankAccount> mine() {
         Customer me = customers.me();
