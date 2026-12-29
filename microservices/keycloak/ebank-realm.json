@@ -38,7 +38,7 @@
     {
       "username": "client1",
       "enabled": true,
-      "email": "client1@example.com",
+      "email": "mohamed@example.com",
       "emailVerified": true,
       "firstName": "client1",
       "lastName": "Demo",
@@ -56,7 +56,7 @@
     {
       "username": "client2",
       "enabled": true,
-      "email": "client2@example.com",
+      "email": "imane@example.com",
       "emailVerified": true,
       "firstName": "client2",
       "lastName": "Demo",
