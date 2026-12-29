@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -8,7 +8,7 @@ interface Credit {
   reference: string; amount: number; months: number; status: string;
   reason?: string; createdAt: string;
 }
-interface Notification { eventId: string; message: string; }
+interface Notification { eventId: string; message: string; createdAt?: string; readAt?: string | null; }
 
 @Component({
   selector: 'app-client-credits',
@@ -36,9 +36,14 @@ interface Notification { eventId: string; message: string; }
       </tbody>
     </table>
 
-    <h5 class="mt-4">Notifications</h5>
+    <h5 class="mt-4">Notifications @if (unread()) { <span class="badge text-bg-primary">{{ unread() }}</span> }</h5>
     <ul class="list-group">
-      @for (n of notifications(); track n.eventId) { <li class="list-group-item">{{ n.message }}</li> }
+      @for (n of notifications(); track n.eventId) {
+        <li class="list-group-item d-flex justify-content-between align-items-center" [class.fw-bold]="!n.readAt">
+          <span>{{ n.message }} <small class="text-muted fw-normal">{{ n.createdAt | date: 'short' }}</small></span>
+          @if (!n.readAt) { <button class="btn btn-link btn-sm" (click)="read(n)">Mark as read</button> }
+        </li>
+      }
       @empty { <li class="list-group-item text-muted">No notifications.</li> }
     </ul>
 
@@ -52,13 +57,15 @@ export class ClientCredits {
   months: number | null = null;
   credits = signal<Credit[]>([]);
   notifications = signal<Notification[]>([]);
+  unread = computed(() => this.notifications().filter(n => !n.readAt).length);
   message = signal('');
   code = signal('');
 
   constructor() { this.refresh(); }
 
   refresh() {
-    this.http.get<Credit[]>(`${API}/CREDIT-SERVICE/credits/mine`).subscribe(c => this.credits.set(c));
+    this.http.get<Credit[]>(`${API}/CREDIT-SERVICE/credits/mine`).subscribe({ next: c => this.credits.set(c),
+      error: () => this.message.set('Could not load your requests.') });
     this.http.get<Notification[]>(`${API}/NOTIFICATION-SERVICE/notifications`).subscribe(n => this.notifications.set(n));
   }
 
@@ -67,6 +74,11 @@ export class ClientCredits {
       next: c => { this.message.set(`Request saved. Reference: ${c.reference}`); this.amount = this.months = null; this.refresh(); },
       error: () => this.message.set('The request was refused. Check the amount and duration.')
     });
+  }
+
+  read(n: Notification) {
+    this.http.put<Notification>(`${API}/NOTIFICATION-SERVICE/notifications/${n.eventId}/read`, {}).subscribe(updated =>
+      this.notifications.update(list => list.map(x => x.eventId === updated.eventId ? updated : x)));
   }
 
   telegramCode() {

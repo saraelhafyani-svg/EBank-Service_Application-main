@@ -64,3 +64,26 @@ telegram-bot-service for the Assistant page). Log in with client1 / client2 / ad
 - everyone: accounts list (customer shown as "Not available" if customer-service is down) and the AI assistant
 
 The gateway allows CORS for http://localhost:4200 (config-service, gateway-service.properties).
+## Project Architecture
+
+The EBank application is built using a microservices architecture.
+
+### Backend Services
+- Config Service: Centralized application configuration.
+- Discovery Service: Service registration and discovery.
+- Customer Service: Customer management.
+- EBank Service: Bank account management.
+- Gateway Service: Centralized API access.
+- Credit Service: Credit request management.
+- Notification Service: Notification management.
+- Telegram Bot Service: Telegram and Discord integration.
+
+### Frontend
+The frontend is developed with Angular.
+
+### Infrastructure
+- Docker Compose
+- Apache Kafka
+- Keycloak
+- Maven
+- Spring Boot

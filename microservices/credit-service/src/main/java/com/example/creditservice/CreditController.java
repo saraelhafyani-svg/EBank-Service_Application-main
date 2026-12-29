@@ -1,6 +1,9 @@
 package com.example.creditservice;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,6 +22,8 @@ public class CreditController {
     record Decision(boolean accepted, String reason) {}
     record Event(String eventId, String type, String reference, String clientId) {}
     record Stats(long pending, long accepted, long rejected, double averageDecisionSeconds) {}
+
+    private static final Logger log = LoggerFactory.getLogger(CreditController.class);
 
     private final CreditRepository repository;
     private final KafkaTemplate<String, String> kafka;
@@ -53,7 +58,7 @@ public class CreditController {
     @GetMapping("/mine")
     @PreAuthorize("hasRole('CLIENT')")
     public List<CreditRequest> mine(@AuthenticationPrincipal Jwt jwt) {
-        return repository.findByClientId(jwt.getSubject());
+        return repository.findByClientIdOrderByCreatedAtDesc(jwt.getSubject());
     }
 
     @GetMapping("/{reference}")
@@ -68,7 +73,7 @@ public class CreditController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADVISOR')")
-    public List<CreditRequest> all() { return repository.findAll(); }
+    public List<CreditRequest> all() { return repository.findAllByOrderByCreatedAtDesc(); }
 
     @PutMapping("/{reference}/decision")
     @PreAuthorize("hasRole('ADVISOR')")
@@ -88,6 +93,8 @@ public class CreditController {
     @PreAuthorize("hasRole('ADVISOR')")
     public Stats stats(@RequestParam(defaultValue = "2000-01-01") LocalDate from,
                        @RequestParam(defaultValue = "2100-01-01") LocalDate to) {
+        if (from.isAfter(to))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "'from' must not be after 'to'");
         var zone = ZoneId.systemDefault();
         var list = repository.findByCreatedAtBetween(from.atStartOfDay(zone).toInstant(),
                 to.plusDays(1).atStartOfDay(zone).toInstant());
@@ -108,7 +115,12 @@ public class CreditController {
 
     private CreditRequest publish(CreditRequest c, String type) {
         var event = new Event(UUID.randomUUID().toString(), type, c.getReference(), c.getClientId());
-        kafka.send("credit-events", c.getReference(), mapper.writeValueAsString(event));
+        try {
+            kafka.send(KafkaConfig.TOPIC, c.getReference(), mapper.writeValueAsString(event));
+        } catch (KafkaException e) {
+            // The credit is already saved: an unavailable broker only costs the notification
+            log.error("Event {} for credit {} was not published", type, c.getReference(), e);
+        }
         return c;
     }
 }

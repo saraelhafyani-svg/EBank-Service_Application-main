@@ -22,7 +22,7 @@ public class SecurityConfig {
         });
         return http.csrf(c -> c.disable())
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/actuator/health/**").permitAll()
                         .requestMatchers("/mcp/**").hasRole("BOT")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))

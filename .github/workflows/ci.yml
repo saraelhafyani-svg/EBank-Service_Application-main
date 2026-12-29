@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: microservices
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: ./mvnw -B -ntp verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: microservices/angular-front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: microservices/angular-front/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test -- --watch=false
+
+  infrastructure:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: microservices
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Kafka and Keycloak and wait for their health checks
+        run: docker compose up -d --wait --wait-timeout 240
+      - name: Get a token for each demo role
+        run: |
+          for user in client1 advisor; do
+            curl -sSf http://localhost:8180/realms/ebank/protocol/openid-connect/token \
+              -d grant_type=password -d client_id=ebank-angular \
+              -d username=$user -d password=1234 | grep -q access_token
+          done
+      - if: failure()
+        run: docker compose logs
