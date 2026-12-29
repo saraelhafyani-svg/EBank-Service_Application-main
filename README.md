@@ -96,7 +96,7 @@ cd microservices && ./mvnw verify
 cd angular-front && npm test -- --watch=false
 ```
 
-État au 29/12/2026 : l’intégration continue GitHub réussit (`mvnw verify` pour les services Java ; build et tests Angular ; démarrage de Kafka et Keycloak avec obtention d’un jeton). Le build Angular affiche un avertissement de taille du bundle. Le lancement complet de tous les services ensemble n’a pas été vérifié.
+État au 29/12/2026 : l’intégration continue GitHub réussit (`mvnw verify`, build et tests Angular, démarrage de Kafka et Keycloak avec obtention de jetons). Le build Angular affiche un avertissement de taille du bundle. Le lancement complet de tous les services ensemble n’a pas été vérifié.
 
 ## Captures
 
