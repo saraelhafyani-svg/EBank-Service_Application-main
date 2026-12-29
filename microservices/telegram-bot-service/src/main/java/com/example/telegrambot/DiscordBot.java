@@ -5,6 +5,8 @@ import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import jakarta.annotation.PostConstruct;
@@ -13,6 +15,7 @@ import java.util.List;
 
 @Component
 public class DiscordBot extends ListenerAdapter {
+    private static final Logger log = LoggerFactory.getLogger(DiscordBot.class);
     private final Agent agent;
     private JDA jda;
     @Value("${DISCORD_BOT_TOKEN:}")
@@ -36,8 +39,16 @@ public class DiscordBot extends ListenerAdapter {
     public void onMessageReceived(MessageReceivedEvent event) {
         if (event.getAuthor().isBot() || event.isFromGuild()) return;
         String user = event.getAuthor().getId();
-        String reply = !allowed.contains(user) ? "Not authorized. Your ID: " + user
-                : agent.ask("discord-" + user, event.getMessage().getContentRaw());
+        String question = event.getMessage().getContentRaw();
+        if (question.isBlank()) return;
+        String reply;
+        try {
+            reply = !allowed.contains(user) ? "Not authorized. Your ID: " + user
+                    : agent.ask("discord-" + user, question);
+        } catch (RuntimeException e) {
+            log.error("Could not answer a Discord message", e);
+            reply = "The assistant is not available.";
+        }
         event.getChannel().sendMessage(reply.substring(0, Math.min(reply.length(), 2000))).queue();
     }
 }
