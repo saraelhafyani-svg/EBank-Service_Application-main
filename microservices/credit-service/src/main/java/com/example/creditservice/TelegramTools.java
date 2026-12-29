@@ -31,6 +31,8 @@ public class TelegramTools {
     @PostMapping("/credits/telegram-code")
     @PreAuthorize("hasRole('CLIENT')")
     public Map<String, String> code(@AuthenticationPrincipal Jwt jwt) {
+        // One valid code per client, and no expired code kept in memory
+        codes.values().removeIf(c -> c.expires().isBefore(Instant.now()) || c.clientId().equals(jwt.getSubject()));
         String code = String.format("%08d", random.nextInt(100_000_000));
         codes.put(code, new Code(jwt.getSubject(), Instant.now().plusSeconds(300)));
         return Map.of("code", code);
@@ -56,7 +58,7 @@ public class TelegramTools {
     public String myCreditRequests(long chatId) {
         var link = links.findById(chatId).orElse(null);
         if (link == null) return "Link your account first: /link CODE";
-        String list = credits.findByClientId(link.getClientId()).stream()
+        String list = credits.findByClientIdOrderByCreatedAtDesc(link.getClientId()).stream()
                 .map(c -> c.getReference() + ": " + c.getStatus()).collect(Collectors.joining("\n"));
         return list.isEmpty() ? "No requests yet." : list;
     }
