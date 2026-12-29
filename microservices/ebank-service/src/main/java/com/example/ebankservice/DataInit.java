@@ -2,6 +2,7 @@ package com.example.ebankservice;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -13,10 +14,10 @@ public class DataInit implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        for (long customerId = 1; customerId <= 2; customerId++) {
+        for (long customerId = 1; customerId <= 3; customerId++) {
             for (String type : new String[]{"SAVING-ACCOUNT", "CURRENT-ACCOUNT"}) {
                 repository.save(new BankAccount(UUID.randomUUID().toString(), Instant.now(),
-                        Math.round(Math.random() * 90000), type, customerId, null));
+                        BigDecimal.valueOf(Math.round(Math.random() * 90000), 0).setScale(2), type, customerId, null));
             }
         }
     }
