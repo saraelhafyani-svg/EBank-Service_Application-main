@@ -26,5 +26,6 @@ class GatewayRoutesTest {
         assertEquals("lb://EBANK-SERVICE", uris.get("accounts"));
         assertEquals("lb://CREDIT-SERVICE", uris.get("credits"));
         assertEquals("lb://NOTIFICATION-SERVICE", uris.get("notifications"));
+        assertEquals("lb://TELEGRAM-BOT-SERVICE", uris.get("assistant"));
     }
 }
