@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { AGENT } from '../config';
+import { API } from '../config';
 import { MarkdownPipe } from '../pipes/markdown.pipe';
 
 interface Line { from: 'me' | 'bot'; text: string; }
@@ -40,7 +40,7 @@ export class Chat {
     this.lines.update(l => [...l, { from: 'me', text: q }]);
     this.question = '';
     this.busy.set(true);
-    this.http.get(`${AGENT}/chat`, { params: { question: q }, responseType: 'text' }).subscribe({
+    this.http.get(`${API}/chat`, { params: { question: q }, responseType: 'text' }).subscribe({
       next: r => { this.lines.update(l => [...l, { from: 'bot', text: r }]); this.busy.set(false); },
       error: () => { this.lines.update(l => [...l, { from: 'bot', text: 'The assistant is not available.' }]); this.busy.set(false); }
     });

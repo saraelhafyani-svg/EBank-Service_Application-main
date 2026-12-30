@@ -3,11 +3,11 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { Auth } from './auth';
-import { AGENT, API } from './config';
+import { API } from './config';
 
 // Adds the Keycloak token to the calls to our own services, never to other sites
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith(API + '/') && !req.url.startsWith(AGENT + '/')) return next(req);
+  if (!req.url.startsWith(API + '/')) return next(req);
   const auth = inject(Auth);
   const router = inject(Router);
   const token = auth.accessToken;
