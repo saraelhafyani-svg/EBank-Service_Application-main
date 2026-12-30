@@ -8,7 +8,7 @@ Gestion de clients, de comptes et de crédits : Java 21, Spring Boot, Spring Clo
 flowchart LR
   A[Angular :4200] --> G[Gateway :9999]
   A --> K[Keycloak :8180]
-  A --> B[Assistant IA :8070]
+  G --> B[Assistant IA :8070]
   G --> C[customer-service :8056]
   G --> E[ebank-service :8057]
   G --> R[credit-service :8068]
@@ -91,12 +91,15 @@ Via `http://localhost:9999`, avec un jeton `Authorization: Bearer`.
 
 ## Tests
 
+La collection `postman/ebank.postman_collection.json` couvre l’API : lancez d’abord les deux requêtes de connexion.
+
+`scripts/smoke-test.sh`, exécuté par l’intégration continue, démarre tous les services et vérifie Eureka, la Gateway, les rôles et le Circuit Breaker. Il ne teste pas les réponses du modèle IA, Telegram ni Discord.
+
+
 ```bash
 cd microservices && ./mvnw verify
 cd angular-front && npm test -- --watch=false
 ```
-
-État au 29/12/2026 : l’intégration continue GitHub réussit (`mvnw verify`, build et tests Angular, démarrage de Kafka et Keycloak avec obtention de jetons). Le build Angular affiche un avertissement de taille du bundle. Le lancement complet de tous les services ensemble n’a pas été vérifié.
 
 ## Captures
 

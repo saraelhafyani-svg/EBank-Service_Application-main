@@ -1,0 +1,384 @@
+{
+  "info": {
+    "name": "EBank",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:9999"
+    },
+    {
+      "key": "keycloak",
+      "value": "http://localhost:8180/realms/ebank/protocol/openid-connect/token"
+    },
+    {
+      "key": "advisor_token",
+      "value": ""
+    },
+    {
+      "key": "client_token",
+      "value": ""
+    },
+    {
+      "key": "account_id",
+      "value": ""
+    },
+    {
+      "key": "credit_ref",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Connexion advisor",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{keycloak}}",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "ebank-angular"
+            },
+            {
+              "key": "username",
+              "value": "advisor"
+            },
+            {
+              "key": "password",
+              "value": "1234"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('advisor_token', pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Connexion client1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{keycloak}}",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "ebank-angular"
+            },
+            {
+              "key": "username",
+              "value": "client1"
+            },
+            {
+              "key": "password",
+              "value": "1234"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('client_token', pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Liste des clients",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/customers",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{advisor_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Mon profil client",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/customers/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{client_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ajouter un client",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/customers",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{advisor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Client Test\", \"email\": \"test@example.com\"}"
+        }
+      }
+    },
+    {
+      "name": "Liste des comptes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/accounts",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{advisor_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.json().length) pm.collectionVariables.set('account_id', pm.response.json()[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mes comptes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/accounts/mine",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{client_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Dépôt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/accounts/{{account_id}}/deposit",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{advisor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 100, \"description\": \"Test\"}"
+        }
+      }
+    },
+    {
+      "name": "Historique",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/accounts/{{account_id}}/operations",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{advisor_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Demander un crédit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/credits",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{client_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 50000, \"months\": 24}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('credit_ref', pm.response.json().reference);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Décider du crédit",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/credits/{{credit_ref}}/decision",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{advisor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"accepted\": true, \"reason\": \"Revenu stable\"}"
+        }
+      }
+    },
+    {
+      "name": "Statistiques",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/credits/stats",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{advisor_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Notifications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/notifications",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{client_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Question au chatbot (clé OpenAI requise)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/chat?question=List%20the%20customers",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{advisor_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

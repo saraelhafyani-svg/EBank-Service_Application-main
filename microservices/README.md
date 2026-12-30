@@ -48,7 +48,7 @@ OPENAI_API_KEY, TELEGRAM_BOT_TOKEN, AI_ALLOWED_CHAT_IDS (send /id to the bot to 
 and optionally DISCORD_BOT_TOKEN (enable Message Content Intent) and DISCORD_ALLOWED_USER_IDS.
 
 Start customer-service and ebank-service before the bot.
-REST test: http://localhost:8070/chat?question=List%20the%20customers
+REST test: http://localhost:9999/chat?question=List%20the%20customers (advisor Bearer token)
 
 ## Angular front end
 Requirements: Node 22 and the Angular CLI (installed by `npm install`).
