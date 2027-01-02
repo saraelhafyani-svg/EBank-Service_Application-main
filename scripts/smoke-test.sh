@@ -55,6 +55,19 @@ n=$(curl -s -D - -o /dev/null -H 'Origin: http://localhost:4200' -H "Authorizati
 [ "$n" = 1 ] || { echo "FAILED: $n CORS headers"; exit 1; }
 echo "OK CORS"
 
+# Kafka: a decision in credit-service reaches the client through notification-service
+REF=$(curl -sf -H "Authorization: Bearer $CLIENT" -H 'Content-Type: application/json' \
+  -d '{"amount":50000,"months":24}' http://localhost:9999/credits | jq -r .reference)
+curl -sf -o /dev/null -X PUT -H "Authorization: Bearer $ADVISOR" -H 'Content-Type: application/json' \
+  -d '{"accepted":true,"reason":"Stable income"}' "http://localhost:9999/credits/$REF/decision"
+for _ in $(seq 30); do
+  curl -sf -H "Authorization: Bearer $CLIENT" http://localhost:9999/notifications > /tmp/notifications || true
+  grep -q "$REF: ACCEPTED" /tmp/notifications && break
+  sleep 2
+done
+grep -q "$REF: ACCEPTED" /tmp/notifications || { echo "FAILED: no notification for $REF"; tail -30 logs/notification-service.log; exit 1; }
+echo "OK Kafka notification"
+
 # Circuit breaker: accounts still answer when customer-service is down
 curl -sf -H "Authorization: Bearer $ADVISOR" http://localhost:9999/accounts > /tmp/before
 kill "${PIDS[customer-service]}"
