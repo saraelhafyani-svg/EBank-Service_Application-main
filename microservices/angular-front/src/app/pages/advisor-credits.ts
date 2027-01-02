@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { API } from '../config';
+import { errorText } from '../services/bank';
 
 interface Credit {
   reference: string; clientId: string; amount: number; months: number;
@@ -63,7 +64,10 @@ export class AdvisorCredits {
   constructor() { this.refresh(); }
 
   refresh() {
-    this.http.get<Credit[]>(`${API}/CREDIT-SERVICE/credits`).subscribe(c => this.credits.set(c));
+    this.http.get<Credit[]>(`${API}/CREDIT-SERVICE/credits`).subscribe({
+      next: c => this.credits.set(c),
+      error: e => this.message.set(errorText(e, 'Could not load the credit requests.'))
+    });
     this.loadStats();
   }
 
@@ -71,7 +75,10 @@ export class AdvisorCredits {
     const params: Record<string, string> = {};
     if (this.from) params['from'] = this.from;
     if (this.to) params['to'] = this.to;
-    this.http.get<Stats>(`${API}/CREDIT-SERVICE/credits/stats`, { params }).subscribe(s => this.stats.set(s));
+    this.http.get<Stats>(`${API}/CREDIT-SERVICE/credits/stats`, { params }).subscribe({
+      next: s => this.stats.set(s),
+      error: e => this.message.set(errorText(e, 'Could not load the statistics.'))
+    });
   }
 
   decide(c: Credit, accepted: boolean) {

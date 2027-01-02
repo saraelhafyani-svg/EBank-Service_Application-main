@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { API } from '../config';
+import { errorText } from '../services/bank';
 
 interface Credit {
   reference: string; amount: number; months: number; status: string;
@@ -64,9 +65,14 @@ export class ClientCredits {
   constructor() { this.refresh(); }
 
   refresh() {
-    this.http.get<Credit[]>(`${API}/CREDIT-SERVICE/credits/mine`).subscribe({ next: c => this.credits.set(c),
-      error: () => this.message.set('Could not load your requests.') });
-    this.http.get<Notification[]>(`${API}/NOTIFICATION-SERVICE/notifications`).subscribe(n => this.notifications.set(n));
+    this.http.get<Credit[]>(`${API}/CREDIT-SERVICE/credits/mine`).subscribe({
+      next: c => this.credits.set(c),
+      error: e => this.message.set(errorText(e, 'Could not load your requests.'))
+    });
+    this.http.get<Notification[]>(`${API}/NOTIFICATION-SERVICE/notifications`).subscribe({
+      next: n => this.notifications.set(n),
+      error: e => this.message.set(errorText(e, 'Could not load your notifications.'))
+    });
   }
 
   submit() {
@@ -83,7 +89,10 @@ export class ClientCredits {
 
   telegramCode() {
     this.http.post<{ code: string }>(`${API}/CREDIT-SERVICE/credits/telegram-code`, {})
-      .subscribe(r => this.code.set(r.code));
+      .subscribe({
+        next: r => this.code.set(r.code),
+        error: e => this.message.set(errorText(e, 'Could not get a Telegram code.'))
+      });
   }
 
   badge(status: string) {
