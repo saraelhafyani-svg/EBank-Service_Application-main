@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="discovery-service" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.example.discoveryservice.DiscoveryServiceApplication" />
+    <module name="discovery-service" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/discovery-service" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

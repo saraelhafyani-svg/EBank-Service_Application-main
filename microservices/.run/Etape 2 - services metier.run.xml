@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Etape 2 - services metier" type="CompoundRunConfigurationType">
+    <toRun name="customer-service" type="Application" />
+    <toRun name="ebank-service" type="Application" />
+    <toRun name="gateway-service" type="Application" />
+    <toRun name="credit-service" type="Application" />
+    <toRun name="notification-service" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

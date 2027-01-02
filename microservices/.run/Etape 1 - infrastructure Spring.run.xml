@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Etape 1 - infrastructure Spring" type="CompoundRunConfigurationType">
+    <toRun name="config-service" type="Application" />
+    <toRun name="discovery-service" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>
