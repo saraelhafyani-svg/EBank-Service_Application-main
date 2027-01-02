@@ -35,7 +35,7 @@ start customer-service 8056
 start ebank-service 8057
 start gateway-service 9999
 start credit-service 8068
-start notification-service 8069
+start notification-service 8071
 start telegram-bot-service 8070
 
 ADVISOR=$(token advisor)

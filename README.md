@@ -12,7 +12,7 @@ flowchart LR
   G --> C[customer-service :8056]
   G --> E[ebank-service :8057]
   G --> R[credit-service :8068]
-  G --> N[notification-service :8069]
+  G --> N[notification-service :8071]
   E -->|OpenFeign| C
   R -->|Kafka| N
   B -->|MCP| C

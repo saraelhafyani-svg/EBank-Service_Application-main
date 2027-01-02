@@ -15,7 +15,7 @@ class ConfigFilesTest {
 
     @ParameterizedTest
     @CsvSource({"customer-service,8056", "ebank-service,8057", "credit-service,8068",
-            "notification-service,8069", "gateway-service,9999", "telegram-bot-service,8070"})
+            "notification-service,8071", "gateway-service,9999", "telegram-bot-service,8070"})
     void servesTheConfigurationOfEachService(String service, String servicePort) {
         String json = RestClient.create("http://localhost:" + port).get()
                 .uri("/" + service + "/default").retrieve().body(String.class);

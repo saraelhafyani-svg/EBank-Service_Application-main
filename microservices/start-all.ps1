@@ -29,7 +29,7 @@ Start-EBankService "customer-service" 8056
 Start-EBankService "ebank-service" 8057
 Start-EBankService "gateway-service" 9999
 Start-EBankService "credit-service" 8068
-Start-EBankService "notification-service" 8069
+Start-EBankService "notification-service" 8071
 Start-EBankService "telegram-bot-service" 8070
 
 Write-Host "All services are up. Front end: cd angular-front; npm install; npm start" -ForegroundColor Green
