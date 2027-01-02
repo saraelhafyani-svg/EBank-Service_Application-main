@@ -5,8 +5,8 @@
 For further reference, please consider the following sections:
 
 * [Official Apache Maven documentation](https://maven.apache.org/guides/index.html)
-* [Spring Boot Maven Plugin Reference Guide](https://docs.spring.io/spring-boot/4.2.0/maven-plugin)
-* [Create an OCI image](https://docs.spring.io/spring-boot/4.2.0/maven-plugin/build-image.html)
+* [Spring Boot Maven Plugin Reference Guide](https://docs.spring.io/spring-boot/4.1.2/maven-plugin)
+* [Create an OCI image](https://docs.spring.io/spring-boot/4.1.2/maven-plugin/build-image.html)
 
 ### Maven Parent overrides
 
@@ -21,4 +21,8 @@ If you manually switch to a different parent and actually want the inheritance, 
 From the microservices directory, start the infrastructure using:
 
 ```bash
-docker compose up -d
+docker compose up -d --wait
+```
+
+Kafka listens on port 9092 and Keycloak on http://localhost:8180.
+See [README.md](README.md) to start the services.

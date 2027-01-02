@@ -9,9 +9,9 @@
 
 ## 2. Infrastructure
 
-Ouvrir un terminal :
+Ouvrir un terminal, dans le dossier où le dépôt a été cloné :
 
-    cd ~/Desktop/EBank-GitHub-Original/microservices
+    cd EBank-Service_Application-main/microservices
     docker compose up -d
 
 Services :
@@ -20,26 +20,30 @@ Services :
 
 ## 3. Lancement du backend
 
-Chaque service doit être lancé dans un terminal séparé.
-Depuis le dossier microservices :
+Sous Windows, `start-all.ps1` lance tout dans le bon ordre :
 
-    bash ../mvnw -pl config-service spring-boot:run
+    powershell -ExecutionPolicy Bypass -File .\start-all.ps1
+
+Sinon, chaque service doit être lancé dans un terminal séparé.
+Depuis le dossier microservices (sous Windows, remplacer `./mvnw` par `mvnw.cmd`) :
+
+    ./mvnw -pl config-service spring-boot:run
 
 Puis, dans des terminaux séparés :
 
-    bash ../mvnw -pl discovery-service spring-boot:run
+    ./mvnw -pl discovery-service spring-boot:run
 
-    bash ../mvnw -pl customer-service spring-boot:run
+    ./mvnw -pl customer-service spring-boot:run
 
-    bash ../mvnw -pl ebank-service spring-boot:run
+    ./mvnw -pl ebank-service spring-boot:run
 
-    bash ../mvnw -pl gateway-service spring-boot:run
+    ./mvnw -pl gateway-service spring-boot:run
 
 Après le démarrage de Kafka et Keycloak, lancer également :
 
-    bash ../mvnw -pl credit-service spring-boot:run
+    ./mvnw -pl credit-service spring-boot:run
 
-    bash ../mvnw -pl notification-service spring-boot:run
+    ./mvnw -pl notification-service spring-boot:run
 
 ## 4. Lancement du bot Telegram
 
@@ -47,11 +51,11 @@ Le bot nécessite la variable TELEGRAM_BOT_TOKEN.
 
 Dans un nouveau terminal :
 
-    cd ~/Desktop/EBank-GitHub-Original/microservices
+    cd EBank-Service_Application-main/microservices
 
     export TELEGRAM_BOT_TOKEN="YOUR_TELEGRAM_BOT_TOKEN"
 
-    bash ../mvnw -pl telegram-bot-service spring-boot:run
+    ./mvnw -pl telegram-bot-service spring-boot:run
 
 Ne jamais publier le token sur GitHub.
 
@@ -64,7 +68,7 @@ Variables facultatives :
 
 Dans un autre terminal :
 
-    cd ~/Desktop/EBank-GitHub-Original/microservices/angular-front
+    cd EBank-Service_Application-main/microservices/angular-front
 
     npm install
 
@@ -97,7 +101,7 @@ Pour utiliser l'assistant IA, le chat doit être autorisé dans AI_ALLOWED_CHAT_
 - API Gateway : http://localhost:9999
 - Eureka : http://localhost:8761
 - Keycloak : http://localhost:8180
-- Assistant REST : http://localhost:8070/chat?question=List%20the%20customers
+- Assistant REST : http://localhost:9999/chat?question=List%20the%20customers (jeton du conseiller requis)
 
 ## 9. Ordre de démarrage
 

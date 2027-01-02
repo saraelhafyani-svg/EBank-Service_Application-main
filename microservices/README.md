@@ -1,8 +1,9 @@
 # E-Bank, Part 1
 
-Requirements: JDK 21. Run each command in its own terminal, in this order,
+Requirements: JDK 21 and Docker. Run each command in its own terminal, in this order,
 waiting for each service to start (Windows: use `mvnw.cmd`).
 
+    docker compose up -d --wait
     ./mvnw -pl config-service spring-boot:run
     ./mvnw -pl discovery-service spring-boot:run
     ./mvnw -pl customer-service spring-boot:run
@@ -10,6 +11,8 @@ waiting for each service to start (Windows: use `mvnw.cmd`).
     ./mvnw -pl gateway-service spring-boot:run
 
 ## Tests
+Customers and accounts need an advisor Bearer token (see "Credit and notifications" below).
+
 - Eureka: http://localhost:8761
 - Customers: http://localhost:9999/CUSTOMER-SERVICE/customers
 - Accounts: http://localhost:9999/EBANK-SERVICE/accounts
@@ -60,8 +63,10 @@ Requirements: Node 22 and the Angular CLI (installed by `npm install`).
 Start everything else first (Keycloak, config, discovery, customer, ebank, gateway, credit, notification;
 telegram-bot-service for the Assistant page). Log in with client1 / client2 / advisor (password 1234).
 - client: request a credit, see own requests and notifications, get a Telegram link code
+- client: see own accounts and their history
 - advisor: see all requests, accept or reject with a reason, statistics by date range
-- everyone: accounts list (customer shown as "Not available" if customer-service is down) and the AI assistant
+- advisor: manage customers and accounts, deposit, withdraw, transfer, and question the AI assistant
+- if customer-service is down, the advisor still sees the accounts, with the customer "Not available"
 
 The gateway allows CORS for http://localhost:4200 (config-service, gateway-service.properties).
 ## Project Architecture

@@ -1,6 +1,16 @@
 # EBank – Application bancaire en microservices
 
+![CI](https://github.com/saraelhafyani-svg/EBank-Service_Application-main/actions/workflows/ci.yml/badge.svg)
+
 Gestion de clients, de comptes et de crédits : Java 21, Spring Boot, Spring Cloud, Angular 21, Kafka, Keycloak et Docker Compose.
+
+**Sommaire** : [Fonctionnalités](#fonctionnalités) · [Architecture](#architecture) · [Lancement](#lancement) · [Configuration](#configuration) · [API](#api) · [Tests](#tests) · [Dépannage](#dépannage) · [Captures](#captures)
+
+## Fonctionnalités
+
+- **Client** : ses comptes et leur historique, ses demandes de crédit, ses notifications, un code pour lier Telegram.
+- **Conseiller** : clients, ouverture de comptes, dépôts, retraits, virements, décisions et statistiques de crédit, assistant IA.
+- **Telegram** : demande et suivi de crédit ; questions et photos à l’IA pour les conversations autorisées.
 
 ## Architecture
 
@@ -46,7 +56,15 @@ cd microservices
 docker compose up -d          # Kafka (9092) et Keycloak (8180)
 ```
 
-Puis, chacun dans son terminal et dans cet ordre (`mvnw.cmd` sous Windows) :
+**Sous Windows, en une commande** (depuis `microservices`, Docker Compose compris) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-all.ps1
+```
+
+**Avec IntelliJ** : ouvrez le dossier `microservices`, puis lancez « Etape 1 - infrastructure Spring ». Quand http://localhost:8761 répond, lancez « Etape 2 - services metier ».
+
+**À la main** : chacun dans son terminal et dans cet ordre (`mvnw.cmd` sous Windows) :
 
 ```bash
 ./mvnw -pl config-service spring-boot:run
@@ -89,17 +107,39 @@ Via `http://localhost:9999`, avec un jeton `Authorization: Bearer`.
 | GET `/credits`, `/credits/stats`, PUT `/credits/{reference}/decision` | ADVISOR |
 | GET `/notifications`, PUT `/notifications/{eventId}/read` | CLIENT |
 
+Obtenir un jeton, puis faire un dépôt :
+
+```bash
+TOKEN=$(curl -s http://localhost:8180/realms/ebank/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=ebank-angular \
+  -d username=advisor -d password=1234 | jq -r .access_token)
+
+curl -X POST http://localhost:9999/accounts/ID_DU_COMPTE/deposit \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"amount": 500, "description": "Versement"}'
+```
+
 ## Tests
 
 La collection `postman/ebank.postman_collection.json` couvre l’API : lancez d’abord les deux requêtes de connexion.
 
-`scripts/smoke-test.sh`, exécuté par l’intégration continue, démarre tous les services et vérifie Eureka, la Gateway, les rôles et le Circuit Breaker. Il ne teste pas les réponses du modèle IA, Telegram ni Discord.
+`scripts/smoke-test.sh`, exécuté par l’intégration continue, démarre tous les services et vérifie Eureka, la Gateway, les rôles, l’arrivée d’une notification par Kafka et le Circuit Breaker. Il ne teste pas les réponses du modèle IA, Telegram ni Discord.
 
 
 ```bash
 cd microservices && ./mvnw verify
 cd angular-front && npm test -- --watch=false
 ```
+
+## Dépannage
+
+| Problème | Solution |
+|---|---|
+| Connexion refusée, ou aucun compte pour `client1` | Le realm Keycloak est ancien : `docker compose up -d --force-recreate keycloak`, puis supprimez les dossiers `data` des services, car les identifiants changent |
+| Erreur 503 juste après le démarrage | Attendez une trentaine de secondes que les services s’inscrivent dans Eureka |
+| Un service démarre sur le port 8080 | `config-service` n’était pas prêt : relancez ce service |
+| Le bot s’arrête au démarrage | Lancez d’abord Keycloak, `customer-service` et `ebank-service` |
+| L’assistant répond qu’il n’est pas disponible | Définissez `OPENAI_API_KEY` avant de lancer `telegram-bot-service` |
 
 ## Captures
 
